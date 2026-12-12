@@ -18,6 +18,8 @@ def validate(line):
         raise ValueError("line must be a single line without newline characters")
     if not line.strip():
         raise ValueError("line must not be empty or whitespace-only")
+    if line != line.strip():
+        raise ValueError("line must not have leading or trailing whitespace")
     if not 1 <= len(line) <= 120:
         raise ValueError("line must be between 1 and 120 characters")
     return line
@@ -30,6 +32,9 @@ def main(argv):
     os.makedirs(parent, exist_ok=True)
     with open(output_path, "w", encoding="utf-8", newline="") as handle:
         handle.write(line)
+    with open(output_path, "r", encoding="utf-8", newline="") as handle:
+        if handle.read() != line:
+            raise ValueError("read-back verification failed: output does not match line")
     return 0
 
 
